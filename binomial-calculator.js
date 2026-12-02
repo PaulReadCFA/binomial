@@ -21,6 +21,8 @@ import {
   updateToggleButtonStates,
   announceView,
   VIEW_ANNOUNCEMENTS,
+  announceResult,
+  clearResultAnnouncement,
 } from './view-toggle.js';
 
 // Register Chart.js datalabels plugin
@@ -293,6 +295,7 @@ function updateCalculations() {
   const { s0, su, sd, strike, riskFreeRate, errors } = state;
   if (hasErrors(errors)) {
     setState({ optionCalculations: null });
+    clearResultAnnouncement('sr-announcement');
     return;
   }
 
@@ -340,17 +343,19 @@ function fitDynamicEquations() {
   });
 }
 
+// Headline: the call and put values matter equally, so both go in one short sentence.
 function announceCalculationsToScreenReader(calc) {
-  const announcement = $('#sr-announcement');
-  if (!announcement) return;
-  announcement.textContent =
-    `Updated: call ${formatCurrency(calc.C0)}, put ${formatCurrency(calc.P0)}.`;
+  announceResult(
+    `Call option value, ${formatCurrencySpeech(calc.C0)}. Put option value, ${formatCurrencySpeech(calc.P0)}.`,
+    { regionId: 'sr-announcement' }
+  );
 }
 
 function handleStateChange(newState) {
   const { optionCalculations } = newState;
   if (!optionCalculations) {
     clearCalculatedViews();
+    clearResultAnnouncement('sr-announcement');
     return;
   }
 
